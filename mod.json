@@ -1,0 +1,14 @@
+{
+  "geode": "6.0.0",
+  "gd": { "android": "2.2091" },
+  "id": "myname.click_before_frames",
+  "name": "Click Before Frames",
+  "version": "v1.0.0",
+  "developer": "MyName",
+  "description": "Delays your inputs by a chosen number of game steps.",
+  "settings": {
+    "enabled": { "type": "bool", "name": "Enabled", "default": true },
+    "delay": { "type": "int", "name": "Delay (steps)", "default": 2, "min": 0, "max": 30 },
+    "wave-delay": { "type": "int", "name": "Wave delay (steps)", "default": 2, "min": 0, "max": 30 }
+  }
+}
