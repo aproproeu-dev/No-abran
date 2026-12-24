@@ -55,9 +55,9 @@ class $modify(DelayLayer, GJBaseGameLayer) {
 };
 
 class $modify(PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         clearQueue();
-        return PlayLayer::init(level, useReplay, dontCreateObjects);
+        return PlayLayer::init(level, dontCreateObjects);
     }
     void resetLevel() {
         clearQueue();
