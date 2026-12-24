@@ -34,7 +34,7 @@ class $modify(DelayLayer, GJBaseGameLayer) {
         if ((wave || delay <= 0) && s_queue.empty()) {
             return GJBaseGameLayer::handleButton(down, button, isPlayer1);
         }
-        auto due = s_stepUnits + std::max(static_cast<long long>(delay), 0LL) * 2;
+        auto due = s_stepUnits + std::max(static_cast<long long>(delay), 0LL) * 20;
         if (!s_queue.empty()) {
             // Keep the FIFO queue ordered when the active mode changes its delay.
             due = std::max(due, s_queue.back().due);
