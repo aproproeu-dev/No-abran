@@ -31,7 +31,7 @@ class $modify(DelayLayer, GJBaseGameLayer) {
         auto player = isPlayer1 ? m_player1 : m_player2;
         bool wave = player && player->m_isDart;
         auto delay = mod->getSettingValue<int64_t>(wave ? "wave-delay" : "delay");
-        if (delay <= 0 && s_queue.empty()) {
+        if ((wave || delay <= 0) && s_queue.empty()) {
             return GJBaseGameLayer::handleButton(down, button, isPlayer1);
         }
         auto due = s_stepUnits + std::max(static_cast<long long>(delay), 0LL) * 2;
