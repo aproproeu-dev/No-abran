@@ -15,11 +15,11 @@ struct Input {
 };
 
 static std::deque<Input> s_queue;
-static long long s_tick = 0;
+static long long s_stepUnits = 0;
 
 static void clearQueue() {
     s_queue.clear();
-    s_tick = 0;
+    s_stepUnits = 0;
 }
 
 class $modify(DelayLayer, GJBaseGameLayer) {
@@ -34,7 +34,7 @@ class $modify(DelayLayer, GJBaseGameLayer) {
         if (delay <= 0 && s_queue.empty()) {
             return GJBaseGameLayer::handleButton(down, button, isPlayer1);
         }
-        auto due = s_tick + std::max(static_cast<long long>(delay), 0LL);
+        auto due = s_stepUnits + std::max(static_cast<long long>(delay), 0LL) * 2;
         if (!s_queue.empty()) {
             // Keep the FIFO queue ordered when the active mode changes its delay.
             due = std::max(due, s_queue.back().due);
@@ -44,15 +44,16 @@ class $modify(DelayLayer, GJBaseGameLayer) {
         });
         if (previous != s_queue.rend() && (wave || previous->wave)) {
             // Wave needs each button-state transition to survive at least one game step.
-            due = std::max(due, previous->due + 1);
+            due = std::max(due, previous->due + 2);
         }
         s_queue.push_back({ due, down, button, isPlayer1, wave });
     }
 
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
-        if (static_cast<GJBaseGameLayer*>(PlayLayer::get()) == this && !isHalfTick) {
-            ++s_tick;
-            while (!s_queue.empty() && s_queue.front().due <= s_tick) {
+        if (static_cast<GJBaseGameLayer*>(PlayLayer::get()) == this) {
+            // GD 2.2091 can process half-ticks; count them without stalling the queue.
+            s_stepUnits += isHalfTick ? 1 : 2;
+            while (!s_queue.empty() && s_queue.front().due <= s_stepUnits) {
                 auto in = s_queue.front();
                 s_queue.pop_front();
                 // calls the original, so it is not queued again
