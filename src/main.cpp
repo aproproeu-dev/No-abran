@@ -36,8 +36,9 @@ class $modify(DelayLayer, GJBaseGameLayer) {
             return GJBaseGameLayer::handleButton(down, button, isPlayer1);
         }
         // never let a release overtake its press
-        s_lastDue = std::max(s_lastDue, s_tick + static_cast<long long>(delay));
-        s_queue.push_back({ s_lastDue, down, button, isPlayer1 });
+        auto due = std::max(s_tick + static_cast<long long>(delay), s_lastDue + 1);
+        s_lastDue = due;
+        s_queue.push_back({ due, down, button, isPlayer1 });
     }
 
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
