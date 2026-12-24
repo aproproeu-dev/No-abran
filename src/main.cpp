@@ -15,12 +15,10 @@ struct Input {
 
 static std::deque<Input> s_queue;
 static long long s_tick = 0;
-static long long s_lastDue = 0;
 
 static void clearQueue() {
     s_queue.clear();
     s_tick = 0;
-    s_lastDue = 0;
 }
 
 class $modify(DelayLayer, GJBaseGameLayer) {
@@ -35,9 +33,7 @@ class $modify(DelayLayer, GJBaseGameLayer) {
         if (delay <= 0 && s_queue.empty()) {
             return GJBaseGameLayer::handleButton(down, button, isPlayer1);
         }
-        // never let a release overtake its press
-        auto due = std::max(s_tick + static_cast<long long>(delay), s_lastDue + 1);
-        s_lastDue = due;
+        auto due = s_tick + std::max(static_cast<long long>(delay), 0LL);
         s_queue.push_back({ due, down, button, isPlayer1 });
     }
 
