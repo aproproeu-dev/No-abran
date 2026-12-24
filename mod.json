@@ -3,7 +3,7 @@
   "gd": { "android": "2.2091" },
   "id": "myname.click_before_frames",
   "name": "Click Before Frames",
-  "version": "v1.0.0",
+  "version": "v1.0.1",
   "developer": "MyName",
   "description": "Delays your inputs by a chosen number of game steps.",
   "settings": {
