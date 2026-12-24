@@ -11,6 +11,7 @@ struct Input {
     bool down;
     int button;
     bool p1;
+    bool wave;
 };
 
 static std::deque<Input> s_queue;
@@ -34,7 +35,18 @@ class $modify(DelayLayer, GJBaseGameLayer) {
             return GJBaseGameLayer::handleButton(down, button, isPlayer1);
         }
         auto due = s_tick + std::max(static_cast<long long>(delay), 0LL);
-        s_queue.push_back({ due, down, button, isPlayer1 });
+        if (!s_queue.empty()) {
+            // Keep the FIFO queue ordered when the active mode changes its delay.
+            due = std::max(due, s_queue.back().due);
+        }
+        auto previous = std::find_if(s_queue.rbegin(), s_queue.rend(), [button, isPlayer1](Input const& input) {
+            return input.button == button && input.p1 == isPlayer1;
+        });
+        if (previous != s_queue.rend() && (wave || previous->wave)) {
+            // Wave needs each button-state transition to survive at least one game step.
+            due = std::max(due, previous->due + 1);
+        }
+        s_queue.push_back({ due, down, button, isPlayer1, wave });
     }
 
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
